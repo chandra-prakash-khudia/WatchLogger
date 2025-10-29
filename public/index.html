@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Browser Control Service</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 20px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+    h1 {
+      text-align: center;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+    select, input, button {
+      margin-top: 5px;
+      padding: 8px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    button {
+      margin-top: 15px;
+      cursor: pointer;
+    }
+    #output {
+      margin-top: 20px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      min-height: 50px;
+      white-space: pre-wrap;
+      background: #f9f9f9;
+    }
+  </style>
+</head>
+<body>
+  <h1>Browser Control</h1>
+
+  <label for="browser">Choose Browser:</label>
+  <select id="browser">
+    <option value="chrome">Chrome</option>
+    <option value="firefox">Firefox</option>
+  </select>
+
+  <label for="url">URL:</label>
+  <input type="text" id="url" placeholder="https://www.browserstack.com/" />
+
+  <button onclick="startBrowser()">Start Browser</button>
+  <button onclick="stopBrowser()">Stop Browser</button>
+  <button onclick="getUrl()">Get Current URL</button>
+  <button onclick="cleanupBrowser()">Cleanup</button>
+
+  <div id="output">Output will appear here...</div>
+
+  <script>
+    const server = "http://localhost:3000";
+
+    function getBrowser() {
+      return document.getElementById("browser").value;
+    }
+
+    function getUrlInput() {
+      return document.getElementById("url").value;
+    }
+
+    async function startBrowser() {
+      const browser = getBrowser();
+      const url = getUrlInput();
+      const res = await fetch(`${server}/start?browser=${browser}&url=${encodeURIComponent(url)}`);
+      const text = await res.text();
+      document.getElementById("output").innerText = text;
+    }
+
+    async function stopBrowser() {
+      const browser = getBrowser();
+      const res = await fetch(`${server}/stop?browser=${browser}`);
+      const text = await res.text();
+      document.getElementById("output").innerText = text;
+    }
+
+    async function getUrl() {
+      const browser = getBrowser();
+      const res = await fetch(`${server}/geturl?browser=${browser}`);
+      const text = await res.text();
+      document.getElementById("output").innerText = text;
+    }
+
+    async function cleanupBrowser() {
+      const browser = getBrowser();
+      const res = await fetch(`${server}/cleanup?browser=${browser}`);
+      const text = await res.text();
+      document.getElementById("output").innerText = text;
+    }
+  </script>
+</body>
+</html>
